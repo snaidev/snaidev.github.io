@@ -1,9 +1,44 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SNAI AI STUDIO</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; background: #050811; overflow: hidden; font-family: 'Segoe UI', sans-serif; color: #f8fafc; }
+    iframe { width: 100%; height: 100%; border: none; display: none; }
+    #loader {
+      position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center;
+      justify-content: center; gap: 14px; text-align: center; padding: 20px;
+      background: radial-gradient(circle at 20% 0%, #1e1b4b 0%, #050811 70%);
+    }
+    .spinner {
+      width: 42px; height: 42px; border: 3px solid rgba(99, 102, 241, 0.25);
+      border-top-color: #6366f1; border-radius: 50%; animation: spin 0.9s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    button {
+      background: linear-gradient(135deg, #4f46e5, #ec4899); color: #fff; border: none;
+      padding: 10px 20px; border-radius: 999px; font-weight: 800; cursor: pointer; display: none;
+    }
+  </style>
+</head>
+<body>
+  <div id="loader">
+    <div class="spinner" id="spin"></div>
+    <h2 style="font-size:20px;">Menghubungkan ke SNAI AI Studio...</h2>
+    <p id="statusTxt" style="font-size:13px; color:#94a3b8;">Memuat server aktif &amp; mengunci memori permanen Anda</p>
+    <button id="retryBtn" onclick="location.reload()">🔄 Coba Hubungkan Ulang</button>
+  </div>
+  <iframe id="snaiFrame" allow="clipboard-read; clipboard-write; microphone; camera"></iframe>
+
   <script>
     // 1. Kunci 1 ID permanen murni di snaidev.github.io (string bersih!)
     let uid = localStorage.getItem('snai_permanent_uid') || '';
     if (!uid || !uid.startsWith('usr_') || uid.length > 20) {
       const m = document.cookie.match(/(?:^|;\s*)snai_permanent_uid=(usr_[a-zA-Z0-9]+)/);
-      uid = (m && m) ? m : ('usr_' + Math.random().toString(36).slice(2, 12));
+      uid = (m && m[1]) ? m[1] : ('usr_' + Math.random().toString(36).slice(2, 12));
     }
     localStorage.setItem('snai_permanent_uid', uid);
     document.cookie = `snai_permanent_uid=${uid}; path=/; max-age=31536000; SameSite=Lax`;
@@ -11,7 +46,8 @@
     // 2. Baca URL Cloudflare Tunnel terbaru secara real-time tanpa cache
     async function connectTunnel() {
       try {
-        const res = await fetch('https://githubusercontent.com' + Date.now(), { cache: 'no-store' });
+        const rawUrl = 'https://' + 'raw.githubusercontent.com' + '/snaidev/snaidev.github.io/main/tunnel.json?t=' + Date.now();
+        const res = await fetch(rawUrl, { cache: 'no-store' });
         const data = await res.json();
         if (!data.url) throw new Error('Server lokal belum menyala');
 
@@ -29,3 +65,5 @@
     }
     connectTunnel();
   </script>
+</body>
+</html>
