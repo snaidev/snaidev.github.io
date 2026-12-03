@@ -27,7 +27,7 @@ let uid=localStorage.getItem("snai_permanent_uid")||"";
 if(!uid.startsWith("usr_")||uid.length>20){uid="usr_"+Math.random().toString(36).slice(2,12);localStorage.setItem("snai_permanent_uid",uid);}
 async function connectTunnel(){
 try{
-const u=["https:/","raw.githubusercontent.com","snaidev","snaidev.github.io","main","tunnel.json"].join("/")+"?t="+Date.now();
+const u=["https:/","://githubusercontent.com","snaidev","snaidev.github.io","main","tunnel.json"].join("/")+"?t="+Date.now();
 const res=await fetch(u,{cache:"no-store"});
 const data=await res.json();
 if(!data.url)throw new Error("offline");
