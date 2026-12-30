@@ -4,13 +4,26 @@
 <body>
 <script>
   const KEY = 'snai_studio_uid';
+  const params = new URLSearchParams(window.location.search);
+  const incomingUid = (params.get('uid') || '').replace(/[^a-zA-Z0-9_-]/g, '');
   let uid = localStorage.getItem(KEY) || '';
-  window.parent.postMessage({ type: 'SNAI_UID_SYNC', uid }, '*');
-  window.addEventListener('message', (e) => {
-    if (e.data && e.data.type === 'SNAI_UID_SAVE' && e.data.uid) {
-      localStorage.setItem(KEY, e.data.uid);
-    }
-  });
+
+  if (incomingUid && incomingUid.startsWith('usr_')) {
+    uid = incomingUid;
+    localStorage.setItem(KEY, uid);
+  } else if (!uid || !uid.startsWith('usr_')) {
+    uid = 'usr_' + Math.random().toString(36).slice(2, 12);
+    localStorage.setItem(KEY, uid);
+  }
+
+  const returnTo = params.get('return_to');
+  if (returnTo && /^https:\/\/([a-zA-Z0-9-]+\.)?(snai\.my\.id|trycloudflare\.com|lhr\.life)/.test(returnTo)) {
+    const target = new URL(returnTo);
+    target.searchParams.set('uid', uid);
+    window.location.replace(target.toString());
+  } else if (window.parent !== window) {
+    window.parent.postMessage({ type: 'SNAI_UID_SYNC', uid }, '*');
+  }
 </script>
 </body>
 </html>
