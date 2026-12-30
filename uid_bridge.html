@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8"></head>
+<body>
+<script>
+  const KEY = 'snai_studio_uid';
+  let uid = localStorage.getItem(KEY) || '';
+  window.parent.postMessage({ type: 'SNAI_UID_SYNC', uid }, '*');
+  window.addEventListener('message', (e) => {
+    if (e.data && e.data.type === 'SNAI_UID_SAVE' && e.data.uid) {
+      localStorage.setItem(KEY, e.data.uid);
+    }
+  });
+</script>
+</body>
+</html>
