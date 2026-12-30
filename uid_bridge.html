@@ -6,15 +6,25 @@
   const KEY = 'snai_studio_uid';
   const params = new URLSearchParams(window.location.search);
   const incomingUid = (params.get('uid') || '').replace(/[^a-zA-Z0-9_-]/g, '');
+
+  // Cari ID usr_ yang sudah pernah tersimpan di localStorage snaidev.github.io (apa pun nama key lamanya)
   let uid = localStorage.getItem(KEY) || '';
+  if (!uid || !uid.startsWith('usr_')) {
+    for (let i = 0; i < localStorage.length; i++) {
+      const val = localStorage.getItem(localStorage.key(i)) || '';
+      if (val.startsWith('usr_') && val.length >= 8) {
+        uid = val;
+        break;
+      }
+    }
+  }
 
   if (incomingUid && incomingUid.startsWith('usr_')) {
     uid = incomingUid;
-    localStorage.setItem(KEY, uid);
   } else if (!uid || !uid.startsWith('usr_')) {
     uid = 'usr_' + Math.random().toString(36).slice(2, 12);
-    localStorage.setItem(KEY, uid);
   }
+  localStorage.setItem(KEY, uid);
 
   const returnTo = params.get('return_to');
   if (returnTo && /^https:\/\/([a-zA-Z0-9-]+\.)?(snai\.my\.id|trycloudflare\.com|lhr\.life)/.test(returnTo)) {
