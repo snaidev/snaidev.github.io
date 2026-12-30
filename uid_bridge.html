@@ -8,7 +8,7 @@
   const incomingUid = (params.get('uid') || '').replace(/[^a-zA-Z0-9_-]/g, '');
 
   // Cari ID usr_ yang sudah pernah tersimpan di localStorage snaidev.github.io (apa pun nama key lamanya)
-  let uid = localStorage.getItem('snai_permanent_uid') || localStorage.getItem('snai_studio_uid') || '';
+  let uid = localStorage.getItem(KEY) || '';
   if (!uid || !uid.startsWith('usr_')) {
     for (let i = 0; i < localStorage.length; i++) {
       const val = localStorage.getItem(localStorage.key(i)) || '';
@@ -24,7 +24,6 @@
   } else if (!uid || !uid.startsWith('usr_')) {
     uid = 'usr_' + Math.random().toString(36).slice(2, 12);
   }
-  localStorage.setItem('snai_permanent_uid', uid);
   localStorage.setItem('snai_studio_uid', uid);
 
   const returnTo = params.get('return_to');
