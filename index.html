@@ -23,8 +23,12 @@ button{background:linear-gradient(135deg,#4f46e5,#ec4899);color:#fff;border:none
 </div>
 <iframe id="snaiFrame" allow="clipboard-read; clipboard-write; microphone; camera"></iframe>
 <script>
-let uid=localStorage.getItem("snai_permanent_uid")||"";
-if(!uid.startsWith("usr_")||uid.length>20){uid="usr_"+Math.random().toString(36).slice(2,12);localStorage.setItem("snai_permanent_uid",uid);}
+let uid = localStorage.getItem("snai_permanent_uid") || localStorage.getItem("snai_studio_uid") || "";
+if (!uid.startsWith("usr_") || uid.length > 20) {
+  uid = "usr_" + Math.random().toString(36).slice(2, 12);
+}
+localStorage.setItem("snai_permanent_uid", uid);
+localStorage.setItem("snai_studio_uid", uid);
 async function connectTunnel(){
 try{
 const res=await fetch("./tunnel.json?t="+Date.now(),{cache:"no-store"});
